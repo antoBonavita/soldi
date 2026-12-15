@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>I miei soldi</title>
+<meta name="theme-color" content="#F4F5F7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Soldi">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#F4F5F7}
+body{font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;color:#14181F;overscroll-behavior:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+#app{display:flex;flex-direction:column;height:100%;max-width:520px;margin:0 auto}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 20px) 20px 28px}
+h1{margin:2px 0 0;font-size:26px;font-weight:700}
+h2{margin:0;font-size:17px;font-weight:600}
+.muted{color:#5B6472}
+.small{font-size:13px}
+.stack{display:flex;flex-direction:column;gap:18px}
+.card{background:#fff;border-radius:16px}
+.pad{padding:18px 16px}
+.hero{background:#0F3D3A;color:#fff;border-radius:20px;padding:22px 20px;display:flex;flex-direction:column;gap:6px}
+.hero .lbl{font-size:13px;color:#BFDCD7}
+.hero .big{font-size:36px;font-weight:700;letter-spacing:-.5px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.tile .v{font-size:20px;font-weight:700}
+.in{color:#0F766E}.out{color:#C2410C}
+.rowhead{display:flex;justify-content:space-between;align-items:center}
+.link{background:none;border:0;color:#0F766E;font-weight:600;font-size:15px;padding:12px 0 12px 12px}
+.list{background:#fff;border-radius:16px;padding:0 16px}
+.tx{display:flex;align-items:center;gap:12px;padding:14px 0;width:100%;background:none;border:0;border-top:1px solid #E8EBEF;text-align:left}
+.tx:first-child{border-top:0}
+.av{width:40px;height:40px;border-radius:12px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.tx .t{font-size:15px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx .m{font-size:12px;color:#5B6472;margin-top:2px}
+.tx .a{font-size:15px;font-weight:600;white-space:nowrap}
+.grow{flex:1;min-width:0}
+.empty{padding:26px 8px;text-align:center;font-size:14px;color:#5B6472;line-height:1.45}
+.monthnav{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:14px;padding:2px 4px}
+.icon-btn{width:44px;height:44px;background:none;border:0;display:flex;align-items:center;justify-content:center}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;min-height:40px;padding:0 16px;border-radius:20px;border:1px solid #D5DAE0;background:#fff;font-size:14px;font-weight:500}
+.chip.on,.cat.on{background:#0F766E;border-color:#0F766E;color:#fff}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:#E3E6EA;border-radius:14px;padding:4px}
+.seg button{min-height:44px;border:0;border-radius:11px;background:transparent;color:#5B6472;font-size:15px;font-weight:600}
+.seg button.on{background:#fff;color:#14181F;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.field{display:flex;flex-direction:column;gap:6px}
+label,.flabel{font-size:13px;font-weight:500;color:#5B6472}
+.amount{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:0 16px;border:1px solid #D5DAE0}
+.amount span{font-size:28px;font-weight:600;color:#5B6472}
+.amount input{flex:1;min-width:0;border:0;outline:none;background:none;font-size:32px;font-weight:700;padding:12px 0}
+.inp{min-height:46px;border:1px solid #D5DAE0;border-radius:12px;padding:0 12px;font-size:16px;background:#fff;width:100%}
+.inp:focus,.amount:focus-within{outline:2px solid #0F766E;outline-offset:1px}
+.cat{min-height:44px;border-radius:12px;border:1px solid #D5DAE0;background:#fff;font-size:14px;font-weight:500;padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.primary{min-height:52px;border:0;border-radius:14px;background:#0F766E;color:#fff;font-size:16px;font-weight:600;width:100%}
+.ghost{min-height:44px;border:0;background:none;color:#5B6472;font-size:15px;width:100%}
+.danger{min-height:48px;border:1px solid #F1C4BC;border-radius:14px;background:#fff;color:#B42318;font-size:15px;font-weight:600;width:100%}
+.err{font-size:14px;color:#B42318}
+.bar{height:10px;border-radius:5px;background:#EEF0F3}
+.bar div{height:10px;border-radius:5px}
+.sec{margin:0;font-size:13px;font-weight:600;color:#5B6472;text-transform:uppercase;letter-spacing:.5px}
+.opt{width:100%;min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:none;border:0;border-top:1px solid #E8EBEF;font-size:15px;padding:0;text-align:left}
+.opt:first-child{border-top:0}
+.badge{font-size:12px;font-weight:600;color:#1D4ED8;background:#E6EDFD;border-radius:10px;padding:3px 8px;white-space:nowrap}
+nav{flex-shrink:0;background:#fff;border-top:1px solid #E3E6EA;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:6px 6px calc(env(safe-area-inset-bottom) + 6px)}
+nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:500;color:#5B6472;min-height:48px}
+nav button.on{color:#0F766E}
+nav .add{width:56px;height:56px;margin:-24px auto 0;border-radius:28px;background:#0F766E;color:#fff;justify-content:center;box-shadow:0 6px 16px rgba(15,118,110,.35)}
+#lock{position:fixed;inset:0;background:#0F3D3A;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;z-index:10;padding:24px}
+#lock.show{display:flex}
+.dots{display:flex;gap:16px}
+.dots i{width:14px;height:14px;border-radius:7px;border:2px solid #BFDCD7}
+.dots i.f{background:#fff;border-color:#fff}
+.keys{display:grid;grid-template-columns:repeat(3,72px);gap:16px}
+.keys button{width:72px;height:72px;border-radius:36px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:26px;font-weight:500}
+.keys button.blank{visibility:hidden}
+.pinpage .keys button{background:#fff;color:#14181F}
+.pinpage .dots i{border-color:#5B6472}.pinpage .dots i.f{background:#0F766E;border-color:#0F766E}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);background:#14181F;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+  <main id="main" aria-live="polite"></main>
+  <nav aria-label="Navigazione principale">
+    <button data-go="home"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+    <button data-go="list"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Movimenti</button>
+    <button data-go="add" class="add" aria-label="Aggiungi movimento"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button data-go="stats"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V5M19 20v-6M3 20h18"/></svg>Riepilogo</button>
+    <button data-go="more"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>Altro</button>
+  </nav>
+</div>
+<div id="lock" role="dialog" aria-label="App bloccata"></div>
+<div id="toast" class="toast" role="status"></div>
+<input id="restoreFile" type="file" accept="application/json,.json" hidden>
+
+<script>
+'use strict';
+const KEY = 'soldi.v1';
+const DEF = {
+  txs: [],
+  catsOut: ['Spesa', 'Casa', 'Bollette', 'Trasporti', 'Svago', 'Salute', 'Abbigliamento', 'Altro'],
+  catsIn: ['Stipendio', 'Regali', 'Rimborsi', 'Altro'],
+  opening: 0,
+  pin: null
+};
+const PALETTE = ['#0F766E', '#1D4ED8', '#B45309', '#7C3AED', '#BE185D', '#475569', '#15803D', '#9A3412', '#0369A1', '#6D28D9'];
+const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+const nf = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', useGrouping: 'always' });
+const eur = (n) => nf.format(n);
+
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY));
+    if (d && Array.isArray(d.txs)) return Object.assign({}, DEF, d);
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEF));
+}
+let db = load();
+function persist() { localStorage.setItem(KEY, JSON.stringify(db)); }
+
+const pad2 = (n) => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); };
+const thisMonth = () => today().slice(0, 7);
+const monthLabel = (m) => { const [y, mm] = m.split('-'); const s = MESI[+mm - 1]; return s.charAt(0).toUpperCase() + s.slice(1) + ' ' + y; };
+const shiftMonth = (m, k) => { const [y, mm] = m.split('-').map(Number); const d = new Date(y, mm - 1 + k, 1); return d.getFullYear() + '-' + pad2(d.getMonth() + 1); };
+const shortDate = (d) => { const p = d.split('-'); return (+p[2]) + ' ' + MESI[+p[1] - 1].slice(0, 3); };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function colorOf(cat) { let h = 0; for (const ch of cat) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; }
+function parseAmount(s) {
+  s = String(s).trim().replace(/\s|€/g, '');
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  const v = parseFloat(s);
+  return isFinite(v) ? Math.round(v * 100) / 100 : NaN;
+}
+const sum = (arr) => arr.reduce((a, t) => a + t.amount, 0);
+const sorted = () => db.txs.slice().sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+const inMonth = (m) => db.txs.filter((t) => t.date.slice(0, 7) === m);
+
+const ui = { screen: 'home', month: thisMonth(), fType: 'all', fCat: 'Tutte', form: null, pin: null };
+
+const I = {
+  left: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  right: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
+  chev: '<span aria-hidden="true" class="muted">›</span>',
+  x: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+};
+
+function txRow(t) {
+  const sign = t.type === 'in' ? '+ ' : '− ';
+  return `<button class="tx" data-edit="${t.id}" aria-label="Modifica ${esc(t.note || t.cat)}">
+    <div class="av" aria-hidden="true" style="background:${colorOf(t.cat)}">${esc(t.cat.charAt(0).toUpperCase())}</div>
+    <div class="grow"><div class="t">${esc(t.note || t.cat)}</div><div class="m">${esc(t.cat)} · ${shortDate(t.date)}</div></div>
+    <div class="a ${t.type}">${sign}${eur(t.amount)}</div></button>`;
+}
+function monthNav() {
+  return `<div class="monthnav">
+    <button class="icon-btn" data-month="-1" aria-label="Mese precedente">${I.left}</button>
+    <div style="font-size:15px;font-weight:600">${monthLabel(ui.month)}</div>
+    <button class="icon-btn" data-month="1" aria-label="Mese successivo">${I.right}</button></div>`;
+}
+
+const screens = {
+  home() {
+    const m = thisMonth(), txs = inMonth(m);
+    const inc = sum(txs.filter((t) => t.type === 'in')), out = sum(txs.filter((t) => t.type === 'out'));
+    const all = db.txs.filter((t) => t.date <= today());
+    const bal = db.opening + sum(all.filter((t) => t.type === 'in')) - sum(all.filter((t) => t.type === 'out'));
+    const net = inc - out;
+    const recent = sorted().slice(0, 5);
+    return `<div class="stack">
+      <div><div class="small muted">${monthLabel(m)}</div><h1>Ciao!</h1></div>
+      <div class="hero"><div class="lbl">Saldo disponibile</div><div class="big">${eur(bal)}</div>
+        <div class="lbl">${net >= 0 ? 'Questo mese hai messo da parte ' + eur(net) : 'Questo mese hai speso ' + eur(-net) + ' più di quanto è entrato'}</div></div>
+      <div class="grid2">
+        <div class="tile"><div class="small muted">Entrate del mese</div><div class="v in">${eur(inc)}</div></div>
+        <div class="tile"><div class="small muted">Uscite del mese</div><div class="v out">${eur(out)}</div></div>
+      </div>
+      <div class="rowhead"><h2>Ultimi movimenti</h2>${recent.length ? '<button class="link" data-go="list">Vedi tutti</button>' : ''}</div>
+      <div class="list">${recent.length ? recent.map(txRow).join('') : '<div class="empty">Ancora nessun movimento.<br>Tocca il pulsante + in basso per aggiungere la prima spesa o entrata.</div>'}</div>
+    </div>`;
+  },
+  list() {
+    const txs = sorted().filter((t) => t.date.slice(0, 7) === ui.month);
+    const cats = ['Tutte'].concat([...new Set(txs.map((t) => t.cat))]);
+    if (!cats.includes(ui.fCat)) ui.fCat = 'Tutte';
+    const fl = txs.filter((t) => (ui.fType === 'all' || t.type === ui.fType) && (ui.fCat === 'Tutte' || t.cat === ui.fCat));
+    const tot = fl.reduce((a, t) => a + (t.type === 'in' ? t.amount : -t.amount), 0);
+    const chip = (on, attr, label) => `<button class="chip${on ? ' on' : ''}" ${attr} aria-pressed="${on}">${esc(label)}</button>`;
+    return `<div class="stack" style="gap:16px">
+      <h1>Movimenti</h1>${monthNav()}
+      <div class="chips">${[['all', 'Tutti'], ['in', 'Entrate'], ['out', 'Uscite']].map(([k, l]) => chip(ui.fType === k, `data-ftype="${k}"`, l)).join('')}</div>
+      ${cats.length > 2 ? `<div class="chips">${cats.map((c) => chip(ui.fCat === c, `data-fcat="${esc(c)}"`, c)).join('')}</div>` : ''}
+      <div class="small muted">${fl.length} ${fl.length === 1 ? 'movimento' : 'movimenti'} · totale ${tot >= 0 ? '+ ' : '− '}${eur(Math.abs(tot))}</div>
+      <div class="list">${fl.length ? fl.map(txRow).join('') : '<div class="empty">Nessun movimento in questo mese' + (txs.length ? ' con questi filtri' : '') + '.</div>'}</div>
+      ${fl.length ? '<div class="small muted" style="text-align:center">Tocca un movimento per modificarlo o eliminarlo</div>' : ''}
+    </div>`;
+  },
+  add() {
+    const f = ui.form;
+    const cats = f.type === 'out' ? db.catsOut : db.catsIn;
+    return `<div class="stack">
+      <h1>${f.id ? 'Modifica movimento' : 'Nuovo movimento'}</h1>
+      <div class="seg" role="group" aria-label="Tipo di movimento">
+        <button data-ftype-form="out" class="${f.type === 'out' ? 'on' : ''}" aria-pressed="${f.type === 'out'}">Uscita</button>
+        <button data-ftype-form="in" class="${f.type === 'in' ? 'on' : ''}" aria-pressed="${f.type === 'in'}">Entrata</button>
+      </div>
+      <div class="field"><label for="amt">Importo</label>
+        <div class="amount"><span aria-hidden="true">€</span><input id="amt" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${esc(f.amount)}" data-bind="amount"></div></div>
+      <div class="field"><div class="flabel">Categoria</div>
+        <div class="grid3">${cats.map((c) => `<button class="cat${f.cat === c ? ' on' : ''}" data-cat="${esc(c)}" aria-pressed="${f.cat === c}">${esc(c)}</button>`).join('')}</div></div>
+      <div class="grid2">
+        <div class="field"><label for="dt">Data</label><input id="dt" class="inp" type="date" value="${esc(f.date)}" data-bind="date"></div>
+        <div class="field"><label for="nt">Nota</label><input id="nt" class="inp" placeholder="es. Pizza" maxlength="60" value="${esc(f.note)}" data-bind="note"></div>
+      </div>
+      ${f.err ? `<div class="err" role="alert">${esc(f.err)}</div>` : ''}
+      <button class="primary" data-act="save">Salva</button>
+      ${f.id ? '<button class="danger" data-act="delete">Elimina movimento</button>' : ''}
+      <button class="ghost" data-act="cancel">Annulla</button>
+    </div>`;
+  },
+  stats() {
+    const txs = inMonth(ui.month);
+    const inc = sum(txs.filter((t) => t.type === 'in')), out = sum(txs.filter((t) => t.type === 'out'));
+    const mx = Math.max(inc, out, 1), net = inc - out;
+    const g = {};
+    txs.filter((t) => t.type === 'out').forEach((t) => { g[t.cat] = (g[t.cat] || 0) + t.amount; });
+    const rows = Object.keys(g).sort((a, b) => g[b] - g[a]).map((k) => {
+      const pct = out ? Math.round(g[k] / out * 100) : 0;
+      return `<div class="field"><div class="rowhead" style="font-size:14px"><span>${esc(k)}</span><span><b>${eur(g[k])}</b> <span class="muted">· ${pct}%</span></span></div>
+        <div class="bar" style="height:8px"><div style="height:8px;width:${Math.max(pct, 2)}%;background:${colorOf(k)}"></div></div></div>`;
+    }).join('');
+    return `<div class="stack">
+      <h1>Riepilogo</h1>${monthNav()}
+      <div class="card pad stack" style="gap:14px">
+        <h2 style="font-size:16px">Entrate e uscite</h2>
+        <div class="field"><div class="rowhead" style="font-size:14px"><span>Entrate</span><b class="in">${eur(inc)}</b></div><div class="bar"><div style="width:${inc / mx * 100}%;background:#0F766E"></div></div></div>
+        <div class="field"><div class="rowhead" style="font-size:14px"><span>Uscite</span><b class="out">${eur(out)}</b></div><div class="bar"><div style="width:${out / mx * 100}%;background:#C2410C"></div></div></div>
+        <div class="muted" style="font-size:14px;border-top:1px solid #E8EBEF;padding-top:12px">${net >= 0 ? 'Hai messo da parte ' + eur(net) : 'Hai speso ' + eur(-net) + ' più di quanto è entrato'}</div>
+      </div>
+      <div class="card pad stack" style="gap:14px">
+        <h2 style="font-size:16px">Dove vanno i tuoi soldi</h2>
+        ${rows || '<div class="muted" style="font-size:14px">Nessuna uscita in questo mese.</div>'}
+      </div>
+    </div>`;
+  },
+  more() {
+    const opt = (act, label, right) => `<button class="opt" data-act="${act}">${label}${right}</button>`;
+    return `<div class="stack">
+      <h1>Altro</h1>
+      <div class="field"><h2 class="sec">Impostazioni</h2>
+        <div class="list">
+          ${opt('cats', 'Gestisci categorie', I.chev)}
+          ${opt('pin', 'Blocco con codice', `<span class="small muted">${db.pin ? 'Attivo' : 'Disattivato'}</span>`)}
+          <div class="opt" style="cursor:default"><label for="opening" style="font-size:15px;font-weight:400;color:#14181F">Saldo di partenza</label>
+            <input id="opening" class="inp" style="width:130px;text-align:right" inputmode="decimal" value="${esc(String(db.opening).replace('.', ','))}" data-opening></div>
+        </div>
+        <div class="small muted" style="line-height:1.4">Il saldo di partenza è quanto avevi prima di iniziare a usare l'app.</div>
+      </div>
+      <div class="field"><h2 class="sec">I tuoi dati</h2>
+        <div class="list">
+          ${opt('export', 'Esporta in Excel', I.chev)}
+          ${opt('backup', 'Salva un backup', I.chev)}
+          ${opt('restore', 'Ripristina da backup', I.chev)}
+        </div>
+        <div class="small muted" style="line-height:1.4">I dati restano solo su questo telefono. Fai un backup ogni tanto (per esempio su iCloud Drive o Google Drive) per non perderli.</div>
+      </div>
+      <div class="field"><h2 class="sec">In arrivo (seconda fase)</h2>
+        <div class="list">${['Budget per categoria', 'Spese ricorrenti', 'Più conti', 'Obiettivi di risparmio'].map((l) => `<div class="opt muted" style="cursor:default">${l}<span class="badge">Fase 2</span></div>`).join('')}</div>
+      </div>
+    </div>`;
+  },
+  cats() {
+    const block = (kind, title, list) => `<div class="field"><h2 class="sec">${title}</h2>
+      <div class="list">${list.map((c, i) => `<div class="opt" style="cursor:default"><span style="display:flex;align-items:center;gap:10px"><span class="av" style="width:28px;height:28px;border-radius:8px;font-size:13px;background:${colorOf(c)}" aria-hidden="true">${esc(c.charAt(0).toUpperCase())}</span>${esc(c)}</span>
+        <button class="icon-btn muted" data-delcat="${kind}:${i}" aria-label="Elimina ${esc(c)}">${I.x}</button></div>`).join('')}</div>
+      <div style="display:flex;gap:8px"><label for="new-${kind}" class="sr" style="position:absolute;left:-9999px">Nuova categoria</label>
+        <input id="new-${kind}" class="inp" placeholder="Nuova categoria" maxlength="24">
+        <button class="chip on" data-addcat="${kind}" style="min-height:46px">Aggiungi</button></div></div>`;
+    return `<div class="stack">
+      <div class="rowhead"><h1>Categorie</h1><button class="link" data-go="more">Fatto</button></div>
+      ${block('out', 'Uscite', db.catsOut)}
+      ${block('in', 'Entrate', db.catsIn)}
+      <div class="small muted" style="line-height:1.4">Se elimini una categoria, i movimenti già inseriti la mantengono.</div>
+    </div>`;
+  },
+  pinset() {
+    return `<div class="stack pinpage" style="align-items:center;gap:24px;padding-top:24px">
+      <h1 style="text-align:center">${ui.pin.step === 1 ? 'Scegli un codice di 4 cifre' : 'Ripeti il codice'}</h1>
+      ${ui.pin.err ? `<div class="err" role="alert">${ui.pin.err}</div>` : ''}
+      ${pinPad(ui.pin.buf)}
+      <button class="ghost" data-act="pincancel">Annulla</button></div>`;
+  }
+};
+
+function pinPad(buf) {
+  const dots = [0, 1, 2, 3].map((i) => `<i class="${i < buf.length ? 'f' : ''}"></i>`).join('');
+  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map((k) => k === '' ? '<button class="blank" tabindex="-1" aria-hidden="true"></button>'
+    : `<button data-key="${k}" aria-label="${k === '⌫' ? 'Cancella' : k}">${k}</button>`).join('');
+  return `<div class="dots" aria-label="${buf.length} cifre inserite">${dots}</div><div class="keys">${keys}</div>`;
+}
+
+function render() {
+  const main = document.getElementById('main');
+  main.innerHTML = screens[ui.screen]();
+  const tab = { home: 'home', list: 'list', stats: 'stats', more: 'more', cats: 'more', pinset: 'more' }[ui.screen];
+  document.querySelectorAll('nav [data-go]').forEach((b) => {
+    const on = b.dataset.go === tab;
+    b.classList.toggle('on', on);
+    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+}
+function go(screen) {
+  if (screen === 'add') openForm(null);
+  else { ui.screen = screen; if (screen !== 'add') ui.form = null; }
+  render();
+  document.getElementById('main').scrollTop = 0;
+}
+function openForm(tx) {
+  ui.form = tx ? { id: tx.id, type: tx.type, amount: String(tx.amount).replace('.', ','), cat: tx.cat, date: tx.date, note: tx.note || '', err: '' }
+    : { id: null, type: 'out', amount: '', cat: db.catsOut[0], date: today(), note: '', err: '' };
+  ui.screen = 'add';
+}
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function saveForm() {
+  const f = ui.form, v = parseAmount(f.amount);
+  if (!(v > 0)) { f.err = 'Inserisci un importo maggiore di zero'; render(); return; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date)) { f.err = 'Scegli una data'; render(); return; }
+  const tx = { id: f.id || Date.now(), type: f.type, amount: v, cat: f.cat, note: f.note.trim(), date: f.date };
+  if (f.id) db.txs = db.txs.map((t) => t.id === f.id ? tx : t); else db.txs.push(tx);
+  persist();
+  toast(f.id ? 'Movimento aggiornato' : 'Movimento salvato');
+  ui.form = null; ui.screen = 'home'; render();
+}
+
+async function shareOrDownload(name, type, text) {
+  const blob = new Blob([text], { type });
+  try {
+    const file = new File([blob], name, { type });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function exportCsv() {
+  if (!db.txs.length) { toast('Non ci sono movimenti da esportare'); return; }
+  const q = (s) => '"' + String(s).replace(/"/g, '""') + '"';
+  const lines = ['Data;Tipo;Categoria;Nota;Importo'].concat(sorted().reverse().map((t) =>
+    [t.date.split('-').reverse().join('/'), t.type === 'in' ? 'Entrata' : 'Uscita', q(t.cat), q(t.note || ''), (t.type === 'in' ? '' : '-') + t.amount.toFixed(2).replace('.', ',')].join(';')));
+  shareOrDownload('movimenti-' + today() + '.csv', 'text/csv', '﻿' + lines.join('\r\n'));
+}
+function backup() {
+  const data = Object.assign({}, db, { pin: null, app: 'soldi', version: 1, savedAt: new Date().toISOString() });
+  shareOrDownload('backup-soldi-' + today() + '.json', 'application/json', JSON.stringify(data, null, 1));
+}
+function restore(file) {
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (!d || !Array.isArray(d.txs) || !d.txs.every((t) => t && (t.type === 'in' || t.type === 'out') && typeof t.amount === 'number' && typeof t.date === 'string' && typeof t.cat === 'string')) throw new Error('bad');
+      if (!confirm('Sostituire i dati attuali con quelli del backup (' + d.txs.length + ' movimenti)?')) return;
+      db = Object.assign({}, DEF, { txs: d.txs, catsOut: d.catsOut || DEF.catsOut, catsIn: d.catsIn || DEF.catsIn, opening: +d.opening || 0, pin: db.pin });
+      persist(); toast('Backup ripristinato'); go('home');
+    } catch (e) { toast('Questo file non è un backup valido'); }
+  };
+  r.readAsText(file);
+}
+
+async function hash(pin) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('soldi:' + pin));
+  return Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+const lockState = { buf: '', err: '' };
+function renderLock() {
+  const el = document.getElementById('lock');
+  el.innerHTML = `<h1 style="color:#fff;text-align:center">Inserisci il codice</h1>
+    <div style="min-height:20px;color:#FFD3C9;font-size:14px" role="alert">${lockState.err}</div>${pinPad(lockState.buf)}`;
+}
+function showLock() {
+  if (!db.pin) return;
+  lockState.buf = ''; lockState.err = '';
+  renderLock(); document.getElementById('lock').classList.add('show');
+}
+async function lockKey(k) {
+  if (k === '⌫') lockState.buf = lockState.buf.slice(0, -1);
+  else if (lockState.buf.length < 4) lockState.buf += k;
+  lockState.err = '';
+  renderLock();
+  if (lockState.buf.length === 4) {
+    if (await hash(lockState.buf) === db.pin) { document.getElementById('lock').classList.remove('show'); }
+    else { lockState.buf = ''; lockState.err = 'Codice sbagliato, riprova'; renderLock(); }
+  }
+}
+async function pinSetKey(k) {
+  const p = ui.pin;
+  if (k === '⌫') p.buf = p.buf.slice(0, -1); else if (p.buf.length < 4) p.buf += k;
+  p.err = '';
+  if (p.buf.length === 4) {
+    if (p.step === 1) { p.first = p.buf; p.buf = ''; p.step = 2; }
+    else if (p.buf === p.first) { db.pin = await hash(p.buf); persist(); ui.pin = null; ui.screen = 'more'; toast('Blocco con codice attivato'); }
+    else { p.buf = ''; p.step = 1; p.err = 'I codici non coincidono, riprova'; }
+  }
+  render();
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const d = b.dataset;
+  if (b.closest('#lock')) { if (d.key) lockKey(d.key); return; }
+  if (d.go) return go(d.go);
+  if (d.month) { ui.month = shiftMonth(ui.month, +d.month); return render(); }
+  if (d.ftype) { ui.fType = d.ftype; return render(); }
+  if (d.fcat) { ui.fCat = d.fcat; return render(); }
+  if (d.edit) { const t = db.txs.find((x) => String(x.id) === d.edit); if (t) { openForm(t); render(); document.getElementById('main').scrollTop = 0; } return; }
+  if (d.ftypeForm) { const f = ui.form; if (f.type !== d.ftypeForm) { f.type = d.ftypeForm; f.cat = (f.type === 'out' ? db.catsOut : db.catsIn)[0]; } return render(); }
+  if (d.cat) { ui.form.cat = d.cat; return render(); }
+  if (d.key) return pinSetKey(d.key);
+  if (d.delcat) {
+    const [kind, i] = d.delcat.split(':'); const list = kind === 'out' ? db.catsOut : db.catsIn;
+    if (list.length <= 1) { toast('Serve almeno una categoria'); return; }
+    list.splice(+i, 1); persist(); return render();
+  }
+  if (d.addcat) {
+    const inp = document.getElementById('new-' + d.addcat); const name = inp.value.trim();
+    const list = d.addcat === 'out' ? db.catsOut : db.catsIn;
+    if (!name) { inp.focus(); return; }
+    if (list.some((c) => c.toLowerCase() === name.toLowerCase())) { toast('Questa categoria esiste già'); return; }
+    list.push(name); persist(); render(); toast('Categoria aggiunta'); return;
+  }
+  switch (d.act) {
+    case 'save': return saveForm();
+    case 'cancel': ui.form = null; return go('home');
+    case 'delete':
+      if (confirm('Eliminare questo movimento?')) { db.txs = db.txs.filter((t) => t.id !== ui.form.id); persist(); toast('Movimento eliminato'); ui.form = null; go('home'); }
+      return;
+    case 'cats': return go('cats');
+    case 'pin':
+      if (db.pin) { if (confirm('Disattivare il blocco con codice?')) { db.pin = null; persist(); render(); toast('Blocco disattivato'); } }
+      else { ui.pin = { step: 1, buf: '', first: '', err: '' }; go('pinset'); }
+      return;
+    case 'pincancel': ui.pin = null; return go('more');
+    case 'export': return exportCsv();
+    case 'backup': return backup();
+    case 'restore': return document.getElementById('restoreFile').click();
+  }
+});
+document.addEventListener('input', (e) => {
+  const k = e.target.dataset.bind;
+  if (k && ui.form) { ui.form[k] = e.target.value; }
+});
+document.addEventListener('change', (e) => {
+  if (e.target.matches('[data-opening]')) {
+    const v = parseAmount(e.target.value || '0');
+    if (isNaN(v)) { toast('Importo non valido'); e.target.value = String(db.opening).replace('.', ','); return; }
+    db.opening = v; persist(); toast('Saldo di partenza aggiornato');
+  }
+  if (e.target.id === 'restoreFile' && e.target.files[0]) { restore(e.target.files[0]); e.target.value = ''; }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && ui.screen === 'add' && e.target.matches('input')) { e.preventDefault(); saveForm(); }
+});
+
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hiddenAt = Date.now();
+  else if (db.pin && Date.now() - hiddenAt > 60000) showLock();
+});
+
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
+render();
+showLock();
+</script>
+</body>
+</html>
