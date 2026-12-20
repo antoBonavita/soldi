@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Viaggio in Cina</title>
+<meta name="theme-color" content="#FBF6EF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Cina">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <main id="main"></main>
+  <nav id="tabs">
+    <button data-tab="giorni"><span class="ic">📅</span>Giorni</button>
+    <button data-tab="prenotazioni"><span class="ic">🎟️</span>Prenotazioni</button>
+    <button data-tab="mappa"><span class="ic">🏨</span>Hotel</button>
+    <button data-tab="cibo"><span class="ic">🥟</span>Cibo</button>
+    <button data-tab="info"><span class="ic">ℹ️</span>Info</button>
+  </nav>
+</div>
+<div id="sheet" class="hidden"><div class="sheet-bg"></div><div class="sheet-box"></div></div>
+<script src="vendor/leaflet.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
